@@ -1,0 +1,7 @@
+add_library(microsoft_cangjie_core STATIC
+    cangjie_table.cpp
+    wildcard.cpp
+)
+target_include_directories(microsoft_cangjie_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_compile_features(microsoft_cangjie_core PUBLIC cxx_std_20)
+set_target_properties(microsoft_cangjie_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
