@@ -1,5 +1,6 @@
 add_library(microsoft_cangjie_core STATIC
     cangjie_table.cpp
+    table_locator.cpp
     wildcard.cpp
 )
 target_include_directories(microsoft_cangjie_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
