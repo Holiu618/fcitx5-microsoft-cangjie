@@ -166,6 +166,7 @@ void MicrosoftCangjieEngine::handleCandidateKey(fcitx::InputContext *ic,
     }
     if (key.check(FcitxKey_space)) {
         list->next();
+        list->setCursorIndex(0);
         showPreedit(ic, list->candidate(list->cursorIndex()).text().toString());
         ic->updatePreedit();
         ic->updateUserInterface(fcitx::UserInterfaceComponent::InputPanel);
@@ -231,6 +232,7 @@ MicrosoftCangjieEngine::buildCandidateList() {
     for (const auto &word : candidates_) {
         list->append<Candidate>(this, word);
     }
+    list->setCursorIndex(0);
     return list;
 }
 
