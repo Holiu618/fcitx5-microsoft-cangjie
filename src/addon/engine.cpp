@@ -1,4 +1,5 @@
 #include "addon/engine.h"
+#include "addon/candidate_word.h"
 
 #include "core/table_locator.h"
 
@@ -18,21 +19,6 @@ namespace {
 
 FCITX_DEFINE_LOG_CATEGORY(cangjie_log, "microsoft-cangjie")
 
-class Candidate : public fcitx::CandidateWord {
-  public:
-    Candidate(MicrosoftCangjieEngine *engine, const std::string &word)
-        : engine_(engine), word_(word) {}
-    void select(fcitx::InputContext *ic) const override {
-        ic->commitString(word_);
-    }
-
-  private:
-    MicrosoftCangjieEngine *engine_;
-    std::string word_;
-};
-
-} // namespace
-
 // same as microsoft cangjie
 constexpr std::size_t kMaxCodeLength = 5;
 constexpr int kCandidatesPerPage = 9;
@@ -49,6 +35,8 @@ bool hasCommandModifier(const fcitx::Key &key) {
            key.states().test(fcitx::KeyState::Alt) ||
            key.states().test(fcitx::KeyState::Super);
 }
+
+} // namespace
 
 MicrosoftCangjieEngine::MicrosoftCangjieEngine(fcitx::Instance *instance)
     : instance_(instance) {
@@ -230,7 +218,7 @@ MicrosoftCangjieEngine::buildCandidateList() {
     list->setPageSize(kCandidatesPerPage);
     list->setLayoutHint(fcitx::CandidateLayoutHint::Vertical);
     for (const auto &word : candidates_) {
-        list->append<Candidate>(this, word);
+        list->append<CangjieCandidateWord>(this, word);
     }
     list->setCursorIndex(0);
     return list;

@@ -1,0 +1,21 @@
+#pragma once
+
+#include <fcitx/candidatelist.h>
+#include <string>
+
+namespace microsoft_cangjie {
+
+class MicrosoftCangjieEngine;
+
+class CangjieCandidateWord : public fcitx::CandidateWord {
+  public:
+    CangjieCandidateWord(MicrosoftCangjieEngine *engine, std::string word);
+
+    void select(fcitx::InputContext *ic) const override;
+
+  private:
+    MicrosoftCangjieEngine *engine_;
+    std::string word_;
+};
+
+} // namespace microsoft_cangjie

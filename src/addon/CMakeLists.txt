@@ -1,4 +1,5 @@
 add_library(microsoftcangjie MODULE
+    candidate_word.cpp
     engine.cpp
 )
 set_target_properties(microsoftcangjie PROPERTIES PREFIX "lib")

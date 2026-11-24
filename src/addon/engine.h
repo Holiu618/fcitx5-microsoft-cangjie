@@ -34,8 +34,8 @@ class MicrosoftCangjieEngine : public fcitx::InputMethodEngineV2 {
     void handleCandidateKey(fcitx::InputContext *ic, fcitx::KeyEvent &event);
 
     void lookupAndShowCandidates(fcitx::InputContext *ic);
-    void moveHighlight(fcitx::InputContext *ic, fcitx::CommonCandidateList &list,
-                       int delta);
+    void moveHighlight(fcitx::InputContext *ic,
+                       fcitx::CommonCandidateList &list, int delta);
 
     void updateUI(fcitx::InputContext *ic);
     void showPreedit(fcitx::InputContext *ic, const std::string &text);
