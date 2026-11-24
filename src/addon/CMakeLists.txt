@@ -1,0 +1,13 @@
+add_library(microsoftcangjie MODULE
+    engine.cpp
+)
+set_target_properties(microsoftcangjie PROPERTIES PREFIX "lib")
+target_link_libraries(microsoftcangjie PRIVATE
+    microsoft_cangjie_core
+    Fcitx5::Core
+)
+target_compile_definitions(microsoftcangjie PRIVATE
+    FCITX5_MICROSOFT_CANGJIE_DATA_DIR="${MICROSOFT_CANGJIE_DATA_DIR}"
+)
+
+install(TARGETS microsoftcangjie DESTINATION "${CMAKE_INSTALL_LIBDIR}/fcitx5")

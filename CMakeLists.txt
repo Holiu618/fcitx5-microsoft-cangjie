@@ -17,6 +17,8 @@ if(NOT MICROSOFT_CANGJIE_CORE_ONLY)
     set(MICROSOFT_CANGJIE_DATA_DIR
         "${CMAKE_INSTALL_FULL_DATADIR}/fcitx5/microsoft-cangjie")
 
+    add_subdirectory(src/addon)
+
     install(FILES data/cangjie3.txt DESTINATION "${CMAKE_INSTALL_DATADIR}/fcitx5/microsoft-cangjie")
     install(FILES data/microsoftcangjie-addon.conf
             RENAME microsoftcangjie.conf
