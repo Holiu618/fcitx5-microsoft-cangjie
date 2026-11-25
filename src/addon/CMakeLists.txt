@@ -1,6 +1,7 @@
 add_library(microsoftcangjie MODULE
     candidate_word.cpp
     engine.cpp
+    fullwidth_punctuation.cpp
 )
 set_target_properties(microsoftcangjie PROPERTIES PREFIX "lib")
 target_link_libraries(microsoftcangjie PRIVATE
