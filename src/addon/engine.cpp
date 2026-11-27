@@ -36,6 +36,26 @@ bool hasCommandModifier(const fcitx::Key &key) {
            key.states().test(fcitx::KeyState::Super);
 }
 
+int candidateDigitIndex(const fcitx::Key &key) {
+    const int sym = static_cast<int>(key.sym());
+    if (sym >= FcitxKey_1 && sym <= FcitxKey_9) {
+        return sym - FcitxKey_1;
+    }
+    return -1;
+}
+
+std::vector<std::string> candidateLabels() {
+    std::vector<std::string> labels;
+    for (int i = 1; i <= kCandidatesPerPage; ++i) {
+        labels.push_back(std::to_string(i) + ".");
+    }
+    return labels;
+}
+
+std::string highlightedWord(const fcitx::CommonCandidateList &list) {
+    return list.candidate(list.cursorIndex()).text().toString();
+}
+
 } // namespace
 
 MicrosoftCangjieEngine::MicrosoftCangjieEngine(fcitx::Instance *instance)
@@ -86,7 +106,13 @@ void MicrosoftCangjieEngine::keyEvent(const fcitx::InputMethodEntry &,
         handleCandidateKey(ic, event);
         return;
     }
-    handleComposingKey(ic, event);
+    if (commitPunctuation(ic, event)) {
+        return;
+    }
+    if (!buffer_.empty() && handleComposingKey(ic, event)) {
+        return;
+    }
+    handleRadicalKey(ic, event);
 }
 
 bool MicrosoftCangjieEngine::handleComposingKey(fcitx::InputContext *ic,
@@ -122,6 +148,17 @@ bool MicrosoftCangjieEngine::handleRadicalKey(fcitx::InputContext *ic,
     return true;
 }
 
+bool MicrosoftCangjieEngine::commitPunctuation(fcitx::InputContext *ic,
+                                               fcitx::KeyEvent &event) {
+    const std::string *punct = punctuation_.find(event.key());
+    if (!punct) {
+        return false;
+    }
+    ic->commitString(*punct);
+    event.filterAndAccept();
+    return true;
+}
+
 void MicrosoftCangjieEngine::handleCandidateKey(fcitx::InputContext *ic,
                                                 fcitx::KeyEvent &event) {
     const auto &key = event.key();
@@ -153,17 +190,21 @@ void MicrosoftCangjieEngine::handleCandidateKey(fcitx::InputContext *ic,
         return;
     }
     if (key.check(FcitxKey_space)) {
-        list->next();
-        list->setCursorIndex(0);
-        showPreedit(ic, list->candidate(list->cursorIndex()).text().toString());
-        ic->updatePreedit();
-        ic->updateUserInterface(fcitx::UserInterfaceComponent::InputPanel);
+        if (list->hasNext()) {
+            list->next();
+            list->setCursorIndex(0);
+            showPreedit(ic, highlightedWord(*list));
+            ic->updatePreedit();
+            ic->updateUserInterface(fcitx::UserInterfaceComponent::InputPanel);
+        } else {
+            list->candidate(list->cursorIndex()).select(ic);
+        }
+
         event.filterAndAccept();
         return;
     }
     // number key
-    if (const int index = static_cast<int>(key.sym()) - FcitxKey_1;
-        index >= 0) {
+    if (const int index = candidateDigitIndex(key); index >= 0) {
         if (index < list->size()) {
             list->candidate(index).select(ic);
         }
@@ -172,11 +213,16 @@ void MicrosoftCangjieEngine::handleCandidateKey(fcitx::InputContext *ic,
     }
 
     list->candidate(list->cursorIndex()).select(ic);
+    if (commitPunctuation(ic, event)) {
+        return;
+    }
+
     handleRadicalKey(ic, event);
 }
 
 void MicrosoftCangjieEngine::lookupAndShowCandidates(fcitx::InputContext *ic) {
-    auto matches = table_.lookup(buffer_);
+    auto matches = table_.lookupTolerant(buffer_);
+
     if (matches.empty()) {
         resetContext(ic);
         return;
@@ -217,6 +263,7 @@ MicrosoftCangjieEngine::buildCandidateList() {
     auto list = std::make_unique<fcitx::CommonCandidateList>();
     list->setPageSize(kCandidatesPerPage);
     list->setLayoutHint(fcitx::CandidateLayoutHint::Vertical);
+    list->setLabels(candidateLabels());
     for (const auto &word : candidates_) {
         list->append<CangjieCandidateWord>(this, word);
     }

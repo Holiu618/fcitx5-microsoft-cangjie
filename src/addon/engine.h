@@ -32,6 +32,7 @@ class MicrosoftCangjieEngine : public fcitx::InputMethodEngineV2 {
   private:
     bool handleComposingKey(fcitx::InputContext *ic, fcitx::KeyEvent &event);
     bool handleRadicalKey(fcitx::InputContext *ic, fcitx::KeyEvent &event);
+    bool commitPunctuation(fcitx::InputContext *ic, fcitx::KeyEvent &event);
     void handleCandidateKey(fcitx::InputContext *ic, fcitx::KeyEvent &event);
 
     void lookupAndShowCandidates(fcitx::InputContext *ic);
