@@ -93,20 +93,30 @@ void MicrosoftCangjieEngine::resetContext(fcitx::InputContext *ic) {
 
 void MicrosoftCangjieEngine::keyEvent(const fcitx::InputMethodEntry &,
                                       fcitx::KeyEvent &event) {
+
+    // FCITX_INFO() << "key=" << event.key().toString()
+    //              << " sym=" << event.key().sym()
+    //              << " states=" << static_cast<uint32_t>(event.key().states())
+    //              << " release=" << event.isRelease();
+
     if (event.isRelease()) {
         return;
     }
     const auto &key = event.key();
-    if (key.isModifier() || hasCommandModifier(key)) {
+    if (key.isModifier()) {
         return;
     }
     auto *ic = event.inputContext();
 
-    if (showingCandidates_) {
-        handleCandidateKey(ic, event);
+    if (!showingCandidates_ && commitPunctuation(ic, event)) {
         return;
     }
-    if (commitPunctuation(ic, event)) {
+    if (hasCommandModifier(key)) {
+        return;
+    }
+
+    if (showingCandidates_) {
+        handleCandidateKey(ic, event);
         return;
     }
     if (!buffer_.empty() && handleComposingKey(ic, event)) {

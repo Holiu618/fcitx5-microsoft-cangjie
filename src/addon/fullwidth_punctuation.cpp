@@ -13,25 +13,15 @@ FullwidthPunctuation::FullwidthPunctuation() {
     ctrl_[FcitxKey_apostrophe] = "、";
 
     // Ctrl + Shift + key
-    ctrlShift_[FcitxKey_1] = "！";
     ctrlShift_[FcitxKey_exclam] = "！";
-    ctrlShift_[FcitxKey_9] = "「";
     ctrlShift_[FcitxKey_parenleft] = "「";
-    ctrlShift_[FcitxKey_0] = "」"; // btw microsoft cangjie has no this key, I don't know why, but i added it here lol
-    ctrlShift_[FcitxKey_parenright] = "」";
-    ctrlShift_[FcitxKey_comma] = "《";
+    ctrlShift_[FcitxKey_parenright] = "」"; // win cj got no this key, idk why
     ctrlShift_[FcitxKey_less] = "《";
-    ctrlShift_[FcitxKey_period] = "》";
     ctrlShift_[FcitxKey_greater] = "》";
-    ctrlShift_[FcitxKey_slash] = "？";
     ctrlShift_[FcitxKey_question] = "？";
-    ctrlShift_[FcitxKey_bracketleft] = "｛";
     ctrlShift_[FcitxKey_braceleft] = "｛";
-    ctrlShift_[FcitxKey_bracketright] = "｝";
     ctrlShift_[FcitxKey_braceright] = "｝";
-    ctrlShift_[FcitxKey_semicolon] = "：";
     ctrlShift_[FcitxKey_colon] = "：";
-    ctrlShift_[FcitxKey_apostrophe] = "＂";
     ctrlShift_[FcitxKey_quotedbl] = "＂";
 }
 
