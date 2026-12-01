@@ -37,7 +37,10 @@
             pkg-config
           ];
 
-          buildInputs = [ pkgs.fcitx5 ];
+          buildInputs = with pkgs; [
+            fcitx5
+            libcanberra
+          ];
 
           cmakeFlags = [
             "-DCMAKE_INSTALL_LIBDIR=lib"

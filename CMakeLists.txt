@@ -7,6 +7,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(GNUInstallDirs)
 
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CANBERRA REQUIRED IMPORTED_TARGET libcanberra)
+
 add_subdirectory(src/core)
 
 if(NOT MICROSOFT_CANGJIE_CORE_ONLY)

@@ -3,6 +3,7 @@
 
 #include "core/table_locator.h"
 
+#include <canberra.h>
 #include <fcitx-utils/key.h>
 #include <fcitx-utils/keysym.h>
 #include <fcitx-utils/log.h>
@@ -232,6 +233,9 @@ void MicrosoftCangjieEngine::handleCandidateKey(fcitx::InputContext *ic,
 
 void MicrosoftCangjieEngine::lookupAndShowCandidates(fcitx::InputContext *ic) {
     auto matches = table_.lookupTolerant(buffer_);
+    if (!table_.hasExact(buffer_)) {
+        sound_.playErrorCode();
+    }
 
     if (matches.empty()) {
         resetContext(ic);

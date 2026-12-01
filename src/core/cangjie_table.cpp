@@ -141,6 +141,17 @@ CangjieTable::lookupTolerant(std::string_view keys) const {
     return result;
 }
 
+bool CangjieTable::hasExact(std::string_view keys) const {
+    if (keys.empty()) {
+        return false;
+    }
+    if (keys.find(kWildcard) != std::string_view::npos) {
+        return !lookupWildcard(keys).empty();
+    }
+    const auto it = entries_.find(keys);
+    return it != entries_.end() && !it->second.empty();
+}
+
 std::string CangjieTable::composeDisplay(std::string_view keys) const {
     std::string result;
     for (char c : keys) {
