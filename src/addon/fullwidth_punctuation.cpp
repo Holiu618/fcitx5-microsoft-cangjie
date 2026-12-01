@@ -1,4 +1,5 @@
 #include "addon/fullwidth_punctuation.h"
+#include <fcitx-utils/log.h>
 
 namespace microsoft_cangjie {
 
@@ -13,6 +14,7 @@ FullwidthPunctuation::FullwidthPunctuation() {
     ctrl_[FcitxKey_apostrophe] = "、";
 
     // Ctrl + Shift + key
+    // Some linux desktop some keybind might conflict with this,
     ctrlShift_[FcitxKey_exclam] = "！";
     ctrlShift_[FcitxKey_parenleft] = "「";
     ctrlShift_[FcitxKey_parenright] = "」"; // win cj got no this key, idk why
@@ -26,21 +28,23 @@ FullwidthPunctuation::FullwidthPunctuation() {
 }
 
 const std::string *FullwidthPunctuation::find(const fcitx::Key &key) const {
-    const auto &states = key.states();
-    const bool hasCtrl = states.test(fcitx::KeyState::Ctrl);
-    const bool hasShift = states.test(fcitx::KeyState::Shift);
-    const bool hasAlt = states.test(fcitx::KeyState::Alt);
-    const bool hasSuper = states.test(fcitx::KeyState::Super);
+    const auto states = key.states();
 
-    if (!hasCtrl || hasAlt || hasSuper) {
+    // FCITX_INFO() << "find: sym=" << key.sym()
+    //              << " states=" << static_cast<uint32_t>(key.states());
+
+    if (!states.test(fcitx::KeyState::Ctrl) ||
+        states.test(fcitx::KeyState::Alt) ||
+        states.test(fcitx::KeyState::Super)) {
         return nullptr;
     }
 
-    const auto &table = hasShift ? ctrlShift_ : ctrl_;
-    if (auto it = table.find(key.sym()); it != table.end()) {
+    if (auto it = ctrlShift_.find(key.sym()); it != ctrlShift_.end()) {
         return &it->second;
     }
-
+    if (auto it = ctrl_.find(key.sym()); it != ctrl_.end()) {
+        return &it->second;
+    }
     return nullptr;
 }
 
