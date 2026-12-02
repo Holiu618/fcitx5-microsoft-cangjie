@@ -241,7 +241,6 @@ void MicrosoftCangjieEngine::lookupAndShowCandidates(fcitx::InputContext *ic) {
     const bool exact = table_.hasExact(buffer_);
     const bool wildcard =
         buffer_.find(CangjieTable::kWildcard) != std::string::npos;
-    showCodes_ = !table_.hasExact(buffer_);
     if (!exact) {
         sound_.playErrorCode();
     }

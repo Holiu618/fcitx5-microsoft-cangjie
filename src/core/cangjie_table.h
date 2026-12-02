@@ -38,8 +38,6 @@ class CangjieTable {
     };
     using Words = std::vector<std::string>;
 
-    Words lookupWildcard(std::string_view pattern) const;
-
     std::map<std::string, Words, std::less<>> entries_;
     std::unordered_map<char, std::string> radicalLabels_;
 

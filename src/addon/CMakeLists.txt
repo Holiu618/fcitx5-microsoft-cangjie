@@ -12,5 +12,6 @@ target_link_libraries(microsoftcangjie PRIVATE
 target_compile_definitions(microsoftcangjie PRIVATE
     FCITX5_MICROSOFT_CANGJIE_DATA_DIR="${MICROSOFT_CANGJIE_DATA_DIR}"
 )
+target_link_options(microsoftcangjie PRIVATE -Wl,--no-undefined)
 
 install(TARGETS microsoftcangjie DESTINATION "${CMAKE_INSTALL_LIBDIR}/fcitx5")

@@ -157,17 +157,25 @@ std::vector<std::string> CangjieTable::lookup(std::string_view keys) const {
     if (keys.empty()) {
         return {};
     }
+
+    UniqueCollector collector;
+
     // wildcard
     if (keys.find(kWildcard) != std::string_view::npos) {
-        return lookupWildcard(keys);
+        for (const auto &[code, words] : entries_) {
+            if (wildcardMatch(keys, code)) {
+                collector.add(words);
+            }
+        }
+        return collector.take();
     }
+
     // code
     if (auto it = entries_.find(keys);
         it != entries_.end() && !it->second.empty()) {
         return it->second;
     }
 
-    UniqueCollector collector;
     for (auto it = entries_.lower_bound(keys);
          it != entries_.end() &&
          std::string_view(it->first).substr(0, keys.size()) == keys;
@@ -193,7 +201,12 @@ bool CangjieTable::hasExact(std::string_view keys) const {
         return false;
     }
     if (keys.find(kWildcard) != std::string_view::npos) {
-        return !lookupWildcard(keys).empty();
+        for (const auto &[code, words] : entries_) {
+            if (!words.empty() && wildcardMatch(keys, code)) {
+                return true;
+            }
+        }
+        return false;
     }
     const auto it = entries_.find(keys);
     return it != entries_.end() && !it->second.empty();
@@ -202,8 +215,7 @@ bool CangjieTable::hasExact(std::string_view keys) const {
 std::string CangjieTable::composeDisplay(std::string_view keys) const {
     std::string result;
     for (char c : keys) {
-        // save origin charater if not label found
-        // only just for * mark btw
+        // save origin charater if not label found, like *
         if (auto it = radicalLabels_.find(c); it != radicalLabels_.end()) {
             result += it->second;
         } else {
@@ -213,14 +225,4 @@ std::string CangjieTable::composeDisplay(std::string_view keys) const {
     return result;
 }
 
-CangjieTable::Words
-CangjieTable::lookupWildcard(std::string_view pattern) const {
-    UniqueCollector collector;
-    for (const auto &[code, words] : entries_) {
-        if (wildcardMatch(pattern, code)) {
-            collector.add(words);
-        }
-    }
-    return collector.take();
-}
 } // namespace microsoft_cangjie
