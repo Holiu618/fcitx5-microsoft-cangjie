@@ -40,6 +40,10 @@ int parseFrequency(std::string_view text) {
 } // namespace
 
 bool CangjieTable::loadFromFile(const std::string &path) {
+    entries_.clear();
+    wordCodes_.clear();
+    radicalLabels_.clear();
+
     std::ifstream ifs(path);
     if (!ifs.is_open()) {
         return false;
@@ -90,8 +94,8 @@ bool CangjieTable::loadFromFile(const std::string &path) {
                 entry.word = line.substr(tab1 + 1);
             } else {
                 entry.word = line.substr(tab1 + 1, tab2 - tab1 - 1);
-                entry.frequency = parseFrequency(
-                    std::string_view(line).substr(tab2 + 1));
+                entry.frequency =
+                    parseFrequency(std::string_view(line).substr(tab2 + 1));
             }
             raw[line.substr(0, tab1)].push_back(std::move(entry));
         }
@@ -106,11 +110,47 @@ bool CangjieTable::loadFromFile(const std::string &path) {
         Words words;
         words.reserve(items.size());
         for (auto &item : items) {
+            wordCodes_[item.word].push_back(code);
             words.push_back(std::move(item.word));
         }
         entries_.emplace_hint(entries_.end(), code, std::move(words));
     }
+
+    for (auto &[word, codes] : wordCodes_) {
+        std::stable_sort(codes.begin(), codes.end(),
+                         [](const std::string &a, const std::string &b) {
+                             return a.size() < b.size();
+                         });
+    }
+
     return !entries_.empty();
+}
+
+std::string CangjieTable::codeFor(std::string_view word,
+                                  std::string_view keys) const {
+    const auto it = wordCodes_.find(word);
+    if (it == wordCodes_.end()) {
+        return {};
+    }
+    const auto &codes = it->second;
+
+    if (keys.find(kWildcard) != std::string_view::npos) {
+        for (const auto &code : codes) {
+            if (wildcardMatch(keys, code)) {
+                return code;
+            }
+        }
+        return codes.front();
+    }
+
+    for (auto k = keys; !k.empty(); k.remove_suffix(1)) {
+        for (const auto &code : codes) {
+            if (std::string_view(code).substr(0, k.size()) == k) {
+                return code;
+            }
+        }
+    }
+    return codes.front();
 }
 
 std::vector<std::string> CangjieTable::lookup(std::string_view keys) const {
@@ -166,7 +206,8 @@ std::string CangjieTable::composeDisplay(std::string_view keys) const {
     return result;
 }
 
-CangjieTable::Words CangjieTable::lookupWildcard(std::string_view pattern) const {
+CangjieTable::Words
+CangjieTable::lookupWildcard(std::string_view pattern) const {
     UniqueCollector collector;
     for (const auto &[code, words] : entries_) {
         if (wildcardMatch(pattern, code)) {

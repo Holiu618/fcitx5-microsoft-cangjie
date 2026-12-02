@@ -9,7 +9,8 @@ class MicrosoftCangjieEngine;
 
 class CangjieCandidateWord : public fcitx::CandidateWord {
   public:
-    CangjieCandidateWord(MicrosoftCangjieEngine *engine, std::string word);
+    CangjieCandidateWord(MicrosoftCangjieEngine *engine, std::string word,
+                         std::string comment = {});
 
     void select(fcitx::InputContext *ic) const override;
 

@@ -1,8 +1,8 @@
 #pragma once
 
+#include "addon/fullwidth_punctuation.h"
 #include "core/cangjie_table.h"
 #include "core/sound.h"
-#include "addon/fullwidth_punctuation.h"
 
 #include <fcitx/addonfactory.h>
 #include <fcitx/addonmanager.h>
@@ -51,6 +51,7 @@ class MicrosoftCangjieEngine : public fcitx::InputMethodEngineV2 {
     std::string buffer_; // input buffer
     std::vector<std::string> candidates_;
     bool showingCandidates_ = false;
+    bool showCodes_ = false;
 };
 
 class MicrosoftCangjieEngineFactory : public fcitx::AddonFactory {

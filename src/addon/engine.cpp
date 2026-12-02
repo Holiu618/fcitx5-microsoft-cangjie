@@ -88,6 +88,7 @@ void MicrosoftCangjieEngine::reset(const fcitx::InputMethodEntry &,
 void MicrosoftCangjieEngine::resetContext(fcitx::InputContext *ic) {
     buffer_.clear();
     candidates_.clear();
+    showCodes_ = false;
     showingCandidates_ = false;
     updateUI(ic);
 }
@@ -232,10 +233,19 @@ void MicrosoftCangjieEngine::handleCandidateKey(fcitx::InputContext *ic,
 }
 
 void MicrosoftCangjieEngine::lookupAndShowCandidates(fcitx::InputContext *ic) {
-    auto matches = table_.lookupTolerant(buffer_);
-    if (!table_.hasExact(buffer_)) {
+    const bool exact = table_.hasExact(buffer_);
+    const bool wildcard =
+        buffer_.find(CangjieTable::kWildcard) != std::string::npos;
+    showCodes_ = !table_.hasExact(buffer_);
+    if (!exact) {
         sound_.playErrorCode();
     }
+    showCodes_ = !exact || wildcard;
+
+    auto matches = table_.lookupTolerant(buffer_);
+    // if (!table_.hasExact(buffer_)) {
+    //     sound_.playErrorCode();
+    // }
 
     if (matches.empty()) {
         resetContext(ic);
@@ -279,7 +289,11 @@ MicrosoftCangjieEngine::buildCandidateList() {
     list->setLayoutHint(fcitx::CandidateLayoutHint::Vertical);
     list->setLabels(candidateLabels());
     for (const auto &word : candidates_) {
-        list->append<CangjieCandidateWord>(this, word);
+        std::string comment;
+        if (showCodes_) {
+            comment = table_.composeDisplay(table_.codeFor(word, buffer_));
+        }
+        list->append<CangjieCandidateWord>(this, word, std::move(comment));
     }
     list->setCursorIndex(0);
     return list;

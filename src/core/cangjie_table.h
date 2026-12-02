@@ -19,12 +19,17 @@ class CangjieTable {
     bool empty() const { return entries_.empty(); }
     std::size_t codeCount() const { return entries_.size(); }
 
-    std::vector<std::string> lookup(std::string_view keys) const; // microsoft cangjie *
+    std::vector<std::string>
+    lookup(std::string_view keys) const; // microsoft cangjie *
 
-    std::vector<std::string> lookupTolerant(std::string_view keys) const; // microsoft has thier tolerant code
-                                                                          // Ex. 竹人山山X -> "微"
+    std::vector<std::string>
+    lookupTolerant(std::string_view keys) const; // microsoft has thier tolerant
+                                                 // code Ex. 竹人山山X -> "微"
 
     std::string composeDisplay(std::string_view keys) const;
+
+    std::string codeFor(std::string_view word, std::string_view keys)
+        const; // microsoft cangjie show code when wildcard or tolerant
 
   private:
     struct Entry {
@@ -38,6 +43,8 @@ class CangjieTable {
 
     std::map<std::string, Words, std::less<>> entries_;
     std::unordered_map<char, std::string> radicalLabels_;
+
+    std::map<std::string, Words, std::less<>> wordCodes_;
 };
 
 } // namespace microsoft_cangjie

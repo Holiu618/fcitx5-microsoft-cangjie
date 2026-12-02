@@ -5,7 +5,7 @@
 namespace microsoft_cangjie {
 
 class ErrorSound {
-public:
+  public:
     ErrorSound();
     ~ErrorSound();
 
@@ -14,7 +14,7 @@ public:
 
     void playErrorCode();
 
-private:
+  private:
     void play(const char *eventId, const char *description);
 
     ca_context *context_ = nullptr;
