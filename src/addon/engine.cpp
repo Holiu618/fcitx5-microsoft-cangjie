@@ -137,7 +137,12 @@ bool MicrosoftCangjieEngine::handleComposingKey(fcitx::InputContext *ic,
         updateUI(ic);
     } else if (key.check(FcitxKey_space)) {
         lookupAndShowCandidates(ic);
+    } else if (key.isLAZ() || key.check(FcitxKey_asterisk)) {
+        return false;
     } else {
+        if (!hasCommandModifier(key)) {
+            resetContext(ic);
+        }
         return false;
     }
     event.filterAndAccept();
