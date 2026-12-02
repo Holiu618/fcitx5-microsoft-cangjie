@@ -166,8 +166,15 @@ std::vector<std::string> CangjieTable::lookup(std::string_view keys) const {
         it != entries_.end() && !it->second.empty()) {
         return it->second;
     }
-    // guess
-    return lookupPrefix(keys);
+
+    UniqueCollector collector;
+    for (auto it = entries_.lower_bound(keys);
+         it != entries_.end() &&
+         std::string_view(it->first).substr(0, keys.size()) == keys;
+         ++it) {
+        collector.add(it->second);
+    }
+    return collector.take();
 }
 
 std::vector<std::string>
@@ -216,16 +223,4 @@ CangjieTable::lookupWildcard(std::string_view pattern) const {
     }
     return collector.take();
 }
-
-CangjieTable::Words CangjieTable::lookupPrefix(std::string_view prefix) const {
-    UniqueCollector collector;
-    for (auto it = entries_.lower_bound(prefix);
-         it != entries_.end() &&
-         std::string_view(it->first).substr(0, prefix.size()) == prefix;
-         ++it) {
-        collector.add(it->second);
-    }
-    return collector.take();
-}
-
 } // namespace microsoft_cangjie
