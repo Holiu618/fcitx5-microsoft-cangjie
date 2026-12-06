@@ -48,13 +48,14 @@ int candidateDigitIndex(const fcitx::Key &key) {
 std::vector<std::string> candidateLabels() {
     std::vector<std::string> labels;
     for (int i = 1; i <= kCandidatesPerPage; ++i) {
-        labels.push_back(std::to_string(i) + ".");
+        labels.push_back(std::to_string(i) + " ");
     }
     return labels;
 }
 
-std::string highlightedWord(const fcitx::CommonCandidateList &list) {
-    return list.candidate(list.cursorIndex()).text().toString();
+std::string wordAt(const fcitx::CommonCandidateList &list, int index) {
+    return static_cast<const CangjieCandidateWord &>(list.candidate(index))
+        .word();
 }
 
 } // namespace
@@ -210,7 +211,7 @@ void MicrosoftCangjieEngine::handleCandidateKey(fcitx::InputContext *ic,
         if (list->hasNext()) {
             list->next();
             list->setCursorIndex(0);
-            showPreedit(ic, highlightedWord(*list));
+            showPreedit(ic, wordAt(*list, list->cursorIndex()));
             ic->updatePreedit();
             ic->updateUserInterface(fcitx::UserInterfaceComponent::InputPanel);
         } else {
@@ -273,7 +274,7 @@ void MicrosoftCangjieEngine::moveHighlight(fcitx::InputContext *ic,
         return;
     }
     list.setCursorIndex((list.cursorIndex() + delta + count) % count);
-    showPreedit(ic, list.candidate(list.cursorIndex()).text().toString());
+    showPreedit(ic, wordAt(list, list.cursorIndex()));
     ic->updatePreedit();
     ic->updateUserInterface(fcitx::UserInterfaceComponent::InputPanel);
 }

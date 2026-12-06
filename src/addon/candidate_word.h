@@ -13,6 +13,7 @@ class CangjieCandidateWord : public fcitx::CandidateWord {
                          std::string comment = {});
 
     void select(fcitx::InputContext *ic) const override;
+    const std::string &word() const { return word_; }
 
   private:
     MicrosoftCangjieEngine *engine_;
