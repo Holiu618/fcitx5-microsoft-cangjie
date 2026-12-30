@@ -48,8 +48,6 @@ bool CangjieTable::loadFromFile(const std::string &path) {
     if (!ifs.is_open()) {
         return false;
     }
-    entries_.clear();
-    radicalLabels_.clear();
 
     std::map<std::string, std::vector<Entry>, std::less<>> raw;
     Section section = Section::Other;
@@ -188,7 +186,7 @@ std::vector<std::string> CangjieTable::lookup(std::string_view keys) const {
 std::vector<std::string>
 CangjieTable::lookupTolerant(std::string_view keys) const {
     auto result = lookup(keys);
-    // looop while found charater or only one charater
+    // drop the last code until a result appears or one code remains
     while (result.empty() && keys.size() > 1 && keys.back() != kWildcard) {
         keys.remove_suffix(1);
         result = lookup(keys);

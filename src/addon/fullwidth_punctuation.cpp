@@ -1,5 +1,4 @@
 #include "addon/fullwidth_punctuation.h"
-#include <fcitx-utils/log.h>
 
 namespace microsoft_cangjie {
 
@@ -29,9 +28,6 @@ FullwidthPunctuation::FullwidthPunctuation() {
 
 const std::string *FullwidthPunctuation::find(const fcitx::Key &key) const {
     const auto states = key.states();
-
-    // FCITX_INFO() << "find: sym=" << key.sym()
-    //              << " states=" << static_cast<uint32_t>(key.states());
 
     if (!states.test(fcitx::KeyState::Ctrl) ||
         states.test(fcitx::KeyState::Alt) ||

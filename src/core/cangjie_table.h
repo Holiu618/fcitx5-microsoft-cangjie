@@ -16,8 +16,6 @@ class CangjieTable {
 
     bool hasExact(std::string_view keys) const;
     bool loadFromFile(const std::string &path);
-    bool empty() const { return entries_.empty(); }
-    std::size_t codeCount() const { return entries_.size(); }
 
     std::vector<std::string>
     lookup(std::string_view keys) const; // microsoft cangjie *

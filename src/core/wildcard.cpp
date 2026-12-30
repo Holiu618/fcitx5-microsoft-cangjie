@@ -28,15 +28,6 @@ bool wildcardMatch(std::string_view pattern, std::string_view text) {
         ++p;
     }
     return p == pattern.size();
-
-    /*
-     * 
-     *  a*c
-     *  abbc
-     *  0 p2t1 x
-     *  +1 t3p2 x
-     *  +1 t3p2
-     * */
 }
 
 } // namespace microsoft_cangjie

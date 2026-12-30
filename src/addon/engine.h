@@ -44,7 +44,6 @@ class MicrosoftCangjieEngine : public fcitx::InputMethodEngineV2 {
     void showPreedit(fcitx::InputContext *ic, const std::string &text);
     std::unique_ptr<fcitx::CommonCandidateList> buildCandidateList();
 
-    fcitx::Instance *instance_;
     CangjieTable table_;
     FullwidthPunctuation punctuation_;
     ErrorSound sound_;

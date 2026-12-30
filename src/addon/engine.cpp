@@ -60,8 +60,7 @@ std::string wordAt(const fcitx::CommonCandidateList &list, int index) {
 
 } // namespace
 
-MicrosoftCangjieEngine::MicrosoftCangjieEngine(fcitx::Instance *instance)
-    : instance_(instance) {
+MicrosoftCangjieEngine::MicrosoftCangjieEngine(fcitx::Instance *) {
     if (auto path = locateTableFile(kInstalledDataDir)) {
         if (!table_.loadFromFile(path->string())) {
             FCITX_LOGC(cangjie_log, Warn) << "Failed to load table: " << *path;
@@ -96,12 +95,6 @@ void MicrosoftCangjieEngine::resetContext(fcitx::InputContext *ic) {
 
 void MicrosoftCangjieEngine::keyEvent(const fcitx::InputMethodEntry &,
                                       fcitx::KeyEvent &event) {
-
-    // FCITX_INFO() << "key=" << event.key().toString()
-    //              << " sym=" << event.key().sym()
-    //              << " states=" << static_cast<uint32_t>(event.key().states())
-    //              << " release=" << event.isRelease();
-
     if (event.isRelease()) {
         return;
     }
@@ -172,6 +165,10 @@ bool MicrosoftCangjieEngine::commitPunctuation(fcitx::InputContext *ic,
     if (!punct) {
         return false;
     }
+    if (!buffer_.empty()) {
+        // discard the composing buffer before committing punctuation
+        resetContext(ic);
+    }
     ic->commitString(*punct);
     event.filterAndAccept();
     return true;
@@ -231,10 +228,6 @@ void MicrosoftCangjieEngine::handleCandidateKey(fcitx::InputContext *ic,
     }
 
     list->candidate(list->cursorIndex()).select(ic);
-    if (commitPunctuation(ic, event)) {
-        return;
-    }
-
     handleRadicalKey(ic, event);
 }
 
@@ -248,9 +241,6 @@ void MicrosoftCangjieEngine::lookupAndShowCandidates(fcitx::InputContext *ic) {
     showCodes_ = !exact || wildcard;
 
     auto matches = table_.lookupTolerant(buffer_);
-    // if (!table_.hasExact(buffer_)) {
-    //     sound_.playErrorCode();
-    // }
 
     if (matches.empty()) {
         resetContext(ic);

@@ -32,9 +32,8 @@ void ErrorSound::play(const char *eventId, const char *description) {
         return;
     }
     ca_context_cancel(context_, kSoundId);
-    const int err =
-        ca_context_play(context_, kSoundId, CA_PROP_EVENT_ID, eventId,
-                        CA_PROP_EVENT_DESCRIPTION, description,
-                        CA_PROP_CANBERRA_CACHE_CONTROL, "permanent", nullptr);
+    ca_context_play(context_, kSoundId, CA_PROP_EVENT_ID, eventId,
+                    CA_PROP_EVENT_DESCRIPTION, description,
+                    CA_PROP_CANBERRA_CACHE_CONTROL, "permanent", nullptr);
 }
 } // namespace microsoft_cangjie
