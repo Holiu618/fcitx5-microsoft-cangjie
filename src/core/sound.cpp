@@ -1,5 +1,7 @@
 #include "core/sound.h"
 
+#include <canberra.h>
+
 namespace microsoft_cangjie {
 
 namespace {

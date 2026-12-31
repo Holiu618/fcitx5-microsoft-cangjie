@@ -3,7 +3,6 @@
 
 #include "core/table_locator.h"
 
-#include <canberra.h>
 #include <fcitx-utils/key.h>
 #include <fcitx-utils/keysym.h>
 #include <fcitx-utils/log.h>
@@ -272,9 +271,13 @@ void MicrosoftCangjieEngine::moveHighlight(fcitx::InputContext *ic,
 void MicrosoftCangjieEngine::showPreedit(fcitx::InputContext *ic,
                                          const std::string &text) {
     fcitx::Text preedit;
-    preedit.append(text, fcitx::TextFormatFlag::Underline);
+    preedit.append(
+        text, fcitx::TextFormatFlags{fcitx::TextFormatFlag::Underline,
+                                     fcitx::TextFormatFlag::DontCommit});
     preedit.setCursor(static_cast<int>(text.size()));
-    ic->inputPanel().setClientPreedit(preedit);
+    auto &panel = ic->inputPanel();
+    panel.setClientPreedit(preedit);
+    panel.setPreedit(preedit);
 }
 
 std::unique_ptr<fcitx::CommonCandidateList>

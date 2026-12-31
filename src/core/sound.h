@@ -1,6 +1,6 @@
 #pragma once
 
-#include <canberra.h>
+struct ca_context;
 
 namespace microsoft_cangjie {
 
