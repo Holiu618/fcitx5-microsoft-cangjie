@@ -277,7 +277,11 @@ void MicrosoftCangjieEngine::showPreedit(fcitx::InputContext *ic,
     preedit.setCursor(static_cast<int>(text.size()));
     auto &panel = ic->inputPanel();
     panel.setClientPreedit(preedit);
-    panel.setPreedit(preedit);
+    if (!ic->capabilityFlags().test(fcitx::CapabilityFlag::Preedit)) {
+        // Fall back to the input panel only when the client cannot display
+        // preedit itself.
+        panel.setPreedit(preedit);
+    }
 }
 
 std::unique_ptr<fcitx::CommonCandidateList>
