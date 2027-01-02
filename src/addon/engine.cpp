@@ -41,6 +41,9 @@ int candidateDigitIndex(const fcitx::Key &key) {
     if (sym >= FcitxKey_1 && sym <= FcitxKey_9) {
         return sym - FcitxKey_1;
     }
+    if (sym >= FcitxKey_KP_1 && sym <= FcitxKey_KP_9) {
+        return sym - FcitxKey_KP_1;
+    }
     return -1;
 }
 
